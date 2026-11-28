@@ -33,8 +33,6 @@ const Header = props => {
   return (
     <header className='vg-head'>
       <div className='vg-head-inner'>
-        <span className='vg-head-mark' aria-hidden='true' />
-
         <SmartLink href='/' className='vg-brand' aria-label={title}>
           <span className='vg-brand-name'>{title}</span>
           {tagline ? <span className='vg-brand-sub'>{tagline}</span> : null}
@@ -81,6 +79,20 @@ const Header = props => {
           className={`vg-head-link ${isActive('/map') ? 'is-active' : ''}`}
           aria-label='THEATRE MAP'>
           MAP
+        </SmartLink>
+
+        <SmartLink
+          href='/codex'
+          className={`vg-head-link ${isActive('/codex') ? 'is-active' : ''}`}
+          aria-label='WORLD CODEX'>
+          CODEX
+        </SmartLink>
+
+        <SmartLink
+          href='/timeline'
+          className={`vg-head-link ${isActive('/timeline') ? 'is-active' : ''}`}
+          aria-label='CHRONOLOGY'>
+          TIME
         </SmartLink>
 
         <SmartLink href='/search' className='vg-head-action' aria-label='SEARCH'>

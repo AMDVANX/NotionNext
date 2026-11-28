@@ -10,7 +10,31 @@
 export const MAP_IMAGE = {
   wide: '/images/vigrid-map-1800.jpg',
   small: '/images/vigrid-map-900.jpg',
-  alt: 'Vigrid topographic chart'
+  alt: 'Vigrid topographic chart',
+  // 分层出图：底图（地形）+ 两个可开关的标图图层。
+  // 标图不该烘进底图里——读者要能只留地形，或者只看态势。
+  // 水已并入底图：单独一层会让岸线发虚，也不再需要 WATER 开关
+  base: '/images/vigrid-map-base-face-hi-1800.jpg',
+  water: '/images/vigrid-map-water-face-hi-1800.png',
+  grid: '/images/vigrid-map-grid-face-hi-1800.png',
+  names: '/images/vigrid-map-names-face-hi-1800.png',
+  tac: '/images/vigrid-map-tac-hi-1800.png',
+  // 内嵌视图只放图面，图廓注记留到 ZOOM 里看——
+  // 整幅缩到 800 px 时那圈 12 号字只剩 5 px，糊成一片反而碍事。
+  face: '/images/vigrid-map-base-face-hi-1800.jpg',
+  // ZOOM 用 4500 px 大图：内嵌图缩到 800 px 看细节是白费分辨率
+  zoom: '/images/vigrid-map-zoom-9000.jpg',
+  waterFace: '/images/vigrid-map-water-face-hi-1800.png',
+  gridFace: '/images/vigrid-map-grid-face-hi-1800.png',
+  namesFace: '/images/vigrid-map-names-face-hi-1800.png',
+  tacFace: '/images/vigrid-map-tac-face-hi-1800.png'
+}
+
+// 1:250 000：整幅 100 × 53.5 公里。等高线与道路固定在底图里，不做开关。
+export const MAP_SCALE = {
+  sheetKm: [100, 53.5],
+  e0: 41,
+  n0: 62
 }
 
 /** 分区计划：五类区域 */

@@ -20,6 +20,13 @@ import PostRow from './components/PostRow'
 import PostMeta from './components/PostMeta'
 import Toc from './components/Toc'
 import MapBoard from './components/MapBoard'
+import CodexBoard from './components/CodexBoard'
+import TimelineBoard from './components/TimelineBoard'
+import RelatedDossiers from './components/RelatedDossiers'
+import AutoLink from './components/AutoLink'
+import NotFound from './components/NotFound'
+import WorldBand from './components/WorldBand'
+import ViewTransition from './components/ViewTransition'
 import { IconArrow } from './components/Icons'
 
 const cfg = (key, fallback) => siteConfig(key, fallback, CONFIG)
@@ -48,10 +55,14 @@ const LayoutBase = props => {
         />
       </Head>
       <Style />
+      <a className='vg-skip' href='#vg-main'>跳到正文</a>
       <Header {...props} />
-      <main className='vg-main'>{children}</main>
+      <main className='vg-main' id='vg-main'>
+        {children}
+      </main>
       <Footer {...props} />
       <BackToTop />
+      <ViewTransition />
     </div>
   )
 }
@@ -111,6 +122,7 @@ const LayoutIndex = props => {
 
   return (
     <div className='vg-home'>
+      {/* 欢迎语本身就是这个站点的 h1（见 Welcome.js），不再另加隐藏标题 */}
       <Welcome
         random={cfg('VIGRID_WELCOME_RANDOM', true) !== false}
         fixedText={cfg('VIGRID_WELCOME', '')}
@@ -125,6 +137,8 @@ const LayoutIndex = props => {
       )}
 
       <HudStrip />
+
+      <WorldBand />
 
       {rest.length > 0 && (
         <section className='vg-sec'>
@@ -149,6 +163,15 @@ const LayoutIndex = props => {
 /* 文章页                                                              */
 /* ------------------------------------------------------------------ */
 
+// 栏目 → 版式语汇（标题下方的类型标记）
+const TYPE_LABEL = {
+  motive: 'LONG READ',
+  interludium: 'DOSSIER',
+  compose: 'REGULATIONS',
+  dev: 'DEV LOG',
+  caution: 'WARNING'
+}
+
 const LayoutSlug = props => {
   const { post, prev, next, recommendPosts } = props
   const { locale } = useGlobal()
@@ -163,8 +186,14 @@ const LayoutSlug = props => {
 
   const cover = post.pageCover
 
+  // 按栏目切换版式：长文 / 档案 / 名录 / 日志 / 警告
+  const typeKey =
+    String(post.category || post.type || '')
+      .toLowerCase()
+      .replace(/[^a-z]/g, '') || 'default'
+
   return (
-    <article>
+    <article className={`vg-type-${typeKey}`}>
       <ReadingProgress />
       <header className='vg-post-head'>
         <div className='vg-row-kicker'>
@@ -173,6 +202,7 @@ const LayoutSlug = props => {
               <span className='vg-chip'>{post.category}</span>
             </SmartLink>
           ) : null}
+          <span className='vg-type-tag'>{TYPE_LABEL[typeKey] || 'RECORD'}</span>
         </div>
 
         <h1 className='vg-post-title'>{post.title}</h1>
@@ -196,7 +226,10 @@ const LayoutSlug = props => {
         <div className='vg-article'>
           <NotionPage post={post} />
         </div>
+        <AutoLink />
       </div>
+
+      <RelatedDossiers post={post} />
 
       {/* 标签：文章有 tagItems 时才出现 */}
       {Array.isArray(post.tagItems) && post.tagItems.length > 0 ? (
@@ -283,6 +316,7 @@ const LayoutPostList = props => {
         <SectionHead
           index={category || tag ? 'CAT' : 'LIST'}
           title={category || tag || 'ARCHIVE'}
+          as='h1'
         />
         <ListBody posts={posts} emptyText='NO RECORDS' />
       </section>
@@ -291,70 +325,149 @@ const LayoutPostList = props => {
   )
 }
 
+// publishDay 形如 "2026-5-9"，扣出月日拼成 05.09；扣不出来就原样显示
+const dayLabel = s => {
+  const m = String(s || '').match(/(\d{4})-(\d{1,2})-(\d{1,2})/)
+  if (!m) return s || ''
+  return `${m[2].padStart(2, '0')}.${m[3].padStart(2, '0')}`
+}
+
+const ArchiveLedger = ({ groups }) => {
+  let n = 0
+  return (
+    <div className='vg-ledger'>
+      {groups.map(([key, posts]) => (
+        <div className='vg-ledger-group' key={key}>
+          <div className='vg-ledger-head'>
+            <span className='vg-ledger-key'>{key}</span>
+            <span className='vg-ledger-count'>
+              {String(posts.length).padStart(2, '0')} FILES
+            </span>
+          </div>
+          <ul className='vg-ledger-rows'>
+            {posts.map((p, i) => {
+              n += 1
+              return (
+                <li key={p.id || `${key}-${i}`}>
+                  <SmartLink
+                    href={p.href || `/article/${p.slug}`}
+                    className='vg-ledger-row'
+                  >
+                    <span className='vg-ledger-date'>{dayLabel(p.publishDay)}</span>
+                    <span className='vg-ledger-cat'>
+                      {p.category || 'UNFILED'}
+                    </span>
+                    <span className='vg-ledger-title'>{p.title}</span>
+                    <span className='vg-ledger-n'>
+                      {String(n).padStart(3, '0')}
+                    </span>
+                  </SmartLink>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 const LayoutArchive = props => {
   const { archivePosts } = props
-  const keys = archivePosts ? Object.keys(archivePosts) : []
 
-  if (keys.length === 0) {
+  // archivePosts 的键是 "2026-05" 这样的年月；按年合并，年才是真正的分卷单位
+  const byYear = []
+  const index = {}
+  if (archivePosts) {
+    Object.keys(archivePosts).forEach(k => {
+      const year = String(k).slice(0, 4)
+      if (!index[year]) {
+        index[year] = []
+        byYear.push(year)
+      }
+      index[year] = index[year].concat(archivePosts[k] || [])
+    })
+  }
+
+  const groups = byYear.map(y => [y, index[y]])
+  const total = groups.reduce((s, [, list]) => s + list.length, 0)
+
+  if (groups.length === 0) {
     return (
       <section className='vg-sec' style={{ marginTop: 18 }}>
-        <SectionHead index='ARC' title='ARCHIVE' />
+        <SectionHead index='ARC' title='ALL RECORDS' as='h1' />
         <Empty />
       </section>
     )
   }
 
   return (
-    <>
-      <section className='vg-sec' style={{ marginTop: 18 }}>
-        <SectionHead index='ARC' title='ARCHIVE' />
-      </section>
-      {keys.map((k, i) => (
-        <section className='vg-sec' key={k}>
-          <SectionHead
-            index={String(i + 1).padStart(2, '0')}
-            title={k}
-          />
-          <ListBody posts={archivePosts[k]} />
-        </section>
-      ))}
-    </>
+    <section className='vg-sec' style={{ marginTop: 18 }}>
+      <SectionHead index='ARC' title='ALL RECORDS' as='h1' />
+      <p className='vg-ledger-sub'>
+        {total} RECORDS // {groups.length} VOLUMES // CLASSIFIED
+      </p>
+      <ArchiveLedger groups={groups} />
+    </section>
   )
 }
-
 const LayoutCategoryIndex = props => {
   const { categoryOptions = [] } = props
+  const max = categoryOptions.reduce((m, c) => Math.max(m, c.count || 0), 0) || 1
+
   return (
     <section className='vg-sec' style={{ marginTop: 18 }}>
-      <SectionHead index='CAT' title='CATEGORIES' />
+      <SectionHead index='CAT' title='SECTIONS' as='h1' />
       {categoryOptions.length === 0 ? (
         <Empty />
       ) : (
-        <div className='vg-grid vg-grid--3'>
+        <ul className='vg-catlist'>
           {categoryOptions.map((c, i) => (
-            <SmartLink key={c.name} href={`/category/${c.name}`} className='vg-mini'>
-              <span className='vg-mini-idx'>{String(i + 1).padStart(2, '0')}</span>
-              <span className='vg-mini-title' style={{ display: 'block' }}>
-                {c.name}
-              </span>
-              <span className='vg-mono' style={{ marginTop: 6, display: 'block' }}>
-                {c.count} ENTRIES
-              </span>
-            </SmartLink>
+            <li key={c.name}>
+              <SmartLink href={`/category/${c.name}`} className='vg-catrow'>
+                <span className='vg-catrow-idx'>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className='vg-catrow-name'>{c.name}</span>
+                <span className='vg-catrow-n'>
+                  {String(c.count || 0).padStart(2, '0')}
+                </span>
+                <span className='vg-catrow-bar' aria-hidden='true'>
+                  <i style={{ width: `${((c.count || 0) / max) * 100}%` }} />
+                </span>
+              </SmartLink>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   )
 }
-
 const LayoutTagIndex = props => {
   const { tagOptions = [] } = props
   return (
     <section className='vg-sec' style={{ marginTop: 18 }}>
-      <SectionHead index='TAG' title='TAGS' />
+      <SectionHead index='TAG' title='TAGS' as='h1' />
       {tagOptions.length === 0 ? (
-        <Empty text='NO TAGS' />
+        /* 十七篇都还没有打标签，所以这一页事实上只会停在这个状态。
+           「NO TAGS」两个词不算交代，得说清为什么、以及该往哪走。 */
+        <div className='vg-void'>
+          <p className='vg-void-line'>本馆不设标签。</p>
+          <p className='vg-void-note'>
+            档案按栏目与编号归档：十一卷总目、三十条世界索引、十七件年表事件——各走各的门。
+          </p>
+          <div className='vg-void-acts'>
+            <SmartLink href='/archive' className='vg-404-btn is-primary'>
+              全部记录
+            </SmartLink>
+            <SmartLink href='/codex' className='vg-404-btn'>
+              世界索引
+            </SmartLink>
+            <SmartLink href='/timeline' className='vg-404-btn'>
+              年表
+            </SmartLink>
+          </div>
+        </div>
       ) : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
           {tagOptions.map(t => (
@@ -417,7 +530,7 @@ const LayoutSearch = props => {
 
   return (
     <section className='vg-sec' style={{ marginTop: 18 }}>
-      <SectionHead index='FIND' title='SEARCH' />
+      <SectionHead index='FIND' title='SEARCH' as='h1' />
 
       <div className='vg-search'>
         <input
@@ -449,22 +562,7 @@ const LayoutSearch = props => {
   )
 }
 
-const Layout404 = props => (
-  <section className='vg-sec' style={{ marginTop: 18 }}>
-    <SectionHead index='ERR' title='404' />
-    <div className='vg-empty' style={{ marginTop: 14 }}>
-      <div style={{ fontFamily: 'var(--vg-display)', fontSize: 52, lineHeight: 1, color: 'var(--vg-ink)' }}>
-        404
-      </div>
-      <div style={{ marginTop: 10 }}>RECORD NOT FOUND // THIS FILE IS MISSING OR SEALED</div>
-      <div style={{ marginTop: 18 }}>
-        <SmartLink href='/' style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--vg-ink)' }}>
-          BACK TO INDEX <IconArrow className='w-4 h-4' />
-        </SmartLink>
-      </div>
-    </div>
-  </section>
-)
+const Layout404 = () => <NotFound />
 
 const LayoutSignIn = () => (
   <section className='vg-sec' style={{ marginTop: 18 }}>
@@ -489,8 +587,20 @@ const LayoutDashboard = () => (
 
 const LayoutMap = () => (
   <section className='vg-sec' style={{ marginTop: 18 }}>
-    <SectionHead index='GEO' title='THEATRE MAP' />
+    <SectionHead index='GEO' title='THEATRE MAP' as='h1' />
     <MapBoard />
+  </section>
+)
+
+const LayoutCodex = props => (
+  <section className='vg-sec' style={{ marginTop: 18 }}>
+    <CodexBoard {...props} />
+  </section>
+)
+
+const LayoutTimeline = () => (
+  <section className='vg-sec' style={{ marginTop: 18 }}>
+    <TimelineBoard />
   </section>
 )
 
@@ -504,6 +614,8 @@ export {
   LayoutTagIndex,
   LayoutSearch,
   LayoutMap,
+  LayoutCodex,
+  LayoutTimeline,
   Layout404,
   LayoutSignIn,
   LayoutSignUp,

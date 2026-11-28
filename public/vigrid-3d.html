@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VIGRID — 3D 沙盘（DEM）</title>
+<style>
+  :root { --bg:#0a0a0c; --ink:#e8e6e1; --dim:#8c9aa4; --hot:#ff6a1a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family: ui-monospace, "SF Mono", Consolas, monospace; overflow:hidden; }
+  #stage { position:fixed; inset:0; }
+  canvas { display:block; width:100%; height:100%; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  .hud { position:fixed; left:22px; top:20px; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--dim); pointer-events:none; line-height:2; }
+  .hud b { color:var(--ink); font-weight:600; letter-spacing:.2em; }
+  .hud .hot { color:var(--hot); }
+  .panel { position:fixed; left:22px; bottom:22px; display:flex; gap:18px; align-items:center;
+    font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+  .panel label { display:flex; gap:8px; align-items:center; }
+  input[type=range] { width:130px; accent-color:#8c9aa4; }
+  .hint { position:fixed; right:22px; bottom:22px; font-size:10px; letter-spacing:.1em;
+    color:#57575a; text-align:right; line-height:1.9; }
+  .err { position:fixed; inset:0; display:none; place-items:center; text-align:center;
+    font-size:12px; color:var(--hot); padding:40px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas></div>
+
+<div class="hud">
+  <div><b>VIGRID</b> / THEATRE OF OPERATIONS</div>
+  <div>DEM <span id="dims">—</span> · 高程 <span id="elev">—</span></div>
+  <div><span class="hot">拖拽</span> 旋转 · <span class="hot">滚轮</span> 缩放</div>
+</div>
+
+<div class="panel">
+  <label>垂直夸张 <input id="exag" type="range" min="0.4" max="4" step="0.1" value="2.0" /><span id="exagv">2.0×</span></label>
+  <label><input id="wire" type="checkbox" checked /> 等高线</label>
+</div>
+
+<div class="hint">1:50 000 · 100 × 53.5 KM<br /><span id="hmax">高程 —</span></div>
+<div class="err" id="err">此浏览器不支持 WebGL</div>
+
+<script src="/vigrid-dem.js"></script>
+<script>
+(function () {
+  var D = window.VIGRID_DEM;
+  if (!D) { document.getElementById('err').style.display = 'grid'; return; }
+
+  var W = D.w, H = D.h, N = W * H;
+  var raw = atob(D.data);
+  var q = new Int16Array(raw.length / 2);
+  for (var i = 0; i < q.length; i++) q[i] = raw.charCodeAt(i * 2) | (raw.charCodeAt(i * 2 + 1) << 8);
+
+  document.getElementById('dims').textContent = W + ' × ' + H;
+  document.getElementById('elev').textContent = Math.round(D.min) + '–' + Math.round(D.max) + ' M';
+  var hm = document.getElementById('hmax'); if (hm) hm.textContent = 'DEM 高程 ' + Math.round(D.max) + ' M';
+
+  var MAXQ = 32000, aspect = (H - 1) / (W - 1);   // 图幅实际长宽比
+  var hgt = new Float32Array(N);
+  var pos = new Float32Array(N * 3);
+  for (var y = 0; y < H; y++) {
+    for (var x = 0; x < W; x++) {
+      var id = y * W + x;
+      hgt[id] = q[id] / MAXQ;
+      pos[id * 3]     = (x / (W - 1) - 0.5) * 2.0;
+      pos[id * 3 + 1] = 0;
+      pos[id * 3 + 2] = (y / (H - 1) - 0.5) * 2.0 * aspect;
+    }
+  }
+
+  // 法线在 CPU 上算：避免 WebGL1 的导数扩展差异
+  var nrm = new Float32Array(N * 3);
+  var dx = 2.0 / (W - 1), dz = 2.0 * aspect / (H - 1);
+  for (y = 0; y < H; y++) {
+    for (x = 0; x < W; x++) {
+      var id2 = y * W + x;
+      var hL = hgt[y * W + Math.max(0, x - 1)], hR = hgt[y * W + Math.min(W - 1, x + 1)];
+      var hU = hgt[Math.max(0, y - 1) * W + x], hD = hgt[Math.min(H - 1, y + 1) * W + x];
+      var nx = (hL - hR) * 0.30, nz = (hU - hD) * 0.30;
+      var len = Math.sqrt(nx * nx + 1.0 + nz * nz);
+      nrm[id2 * 3] = nx / len; nrm[id2 * 3 + 1] = 1 / len; nrm[id2 * 3 + 2] = nz / len;
+    }
+  }
+
+  var idx = new Uint16Array((W - 1) * (H - 1) * 6);
+  var p = 0;
+  for (y = 0; y < H - 1; y++) {
+    for (x = 0; x < W - 1; x++) {
+      var a = y * W + x, b = a + 1, c = a + W, d = c + 1;
+      idx[p++] = a; idx[p++] = c; idx[p++] = b;
+      idx[p++] = b; idx[p++] = c; idx[p++] = d;
+    }
+  }
+
+  var canvas = document.getElementById('gl');
+  var gl = canvas.getContext('webgl', { antialias: true, alpha: false })
+        || canvas.getContext('experimental-webgl');
+  if (!gl) { document.getElementById('err').style.display = 'grid'; return; }
+
+  var vs =
+    'attribute vec3 aPos;' +
+    'attribute float aH;' +
+    'attribute vec3 aNrm;' +
+    'uniform mat4 uMVP;' +
+    'uniform float uExag;' +
+    'varying float vH;' +
+    'varying vec3 vN;' +
+    'void main() {' +
+    '  vH = aH; vN = aNrm;' +
+    '  vec3 p = vec3(aPos.x, aH * uExag * 0.95, aPos.z);' +
+    '  gl_Position = uMVP * vec4(p, 1.0);' +
+    '}';
+
+  var fs =
+    'precision mediump float;' +
+    'varying float vH;' +
+    'varying vec3 vN;' +
+    'uniform vec3 uLight;' +
+    'uniform float uWire;' +
+    'void main() {' +
+    '  float lam = clamp(dot(normalize(vN), normalize(uLight)), 0.0, 1.0);' +
+    '  float sh = 0.26 + 0.86 * lam;' +
+    '  vec3 paper = vec3(0.945, 0.925, 0.847);' +
+    '  vec3 woods = vec3(0.545, 0.612, 0.412);' +
+    '  vec3 high  = vec3(0.880, 0.870, 0.820);' +
+    '  vec3 col = mix(paper, woods, smoothstep(0.01, 0.30, vH));' +
+    '  col = mix(col, high, smoothstep(0.45, 0.95, vH));' +
+    '  col *= sh;' +
+    '  float band = fract(vH / 0.022);' +
+    '  float line = smoothstep(0.0, 0.10, band) * smoothstep(0.24, 0.10, band);' +
+    '  col = mix(col * 0.80, col, line * uWire + (1.0 - uWire));' +
+    '  float water = 1.0 - smoothstep(0.002, 0.007, vH);' +
+    '  col = mix(col, vec3(0.573, 0.706, 0.812) * (0.80 + 0.20 * lam), water);' +
+    '  gl_FragColor = vec4(col, 1.0);' +
+    '}';
+
+  function sh(t, src) {
+    var s = gl.createShader(t);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(t, gl.getShaderInfoLog(s));
+    return s;
+  }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  function buf(arr, size, loc) {
+    var b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  }
+  buf(pos, 3, gl.getAttribLocation(prog, 'aPos'));
+  buf(hgt, 1, gl.getAttribLocation(prog, 'aH'));
+  buf(nrm, 3, gl.getAttribLocation(prog, 'aNrm'));
+
+  var bIdx = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+
+  var uMVP = gl.getUniformLocation(prog, 'uMVP');
+  var uExag = gl.getUniformLocation(prog, 'uExag');
+  var uLight = gl.getUniformLocation(prog, 'uLight');
+  var uWire = gl.getUniformLocation(prog, 'uWire');
+  gl.uniform3f(uLight, -0.42, 0.80, 0.43);
+
+  var rotX = -0.95, rotZ = 0.42, dist = 2.55;
+  var dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', function (e) {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointerup', function (e) {
+    dragging = false;
+    if (canvas.releasePointerCapture) canvas.releasePointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    rotZ -= (e.clientX - lx) * 0.006;
+    rotX -= (e.clientY - ly) * 0.005;
+    rotX = Math.max(-1.5, Math.min(-0.05, rotX));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    dist = Math.max(1.4, Math.min(7.0, dist + e.deltaY * 0.0024));
+  }, { passive: false });
+
+  var exagEl = document.getElementById('exag'), exagv = document.getElementById('exagv');
+  var exag = 2.0;
+  exagEl.addEventListener('input', function () {
+    exag = parseFloat(exagEl.value); exagv.textContent = exag.toFixed(1) + '×';
+  });
+  var wireEl = document.getElementById('wire'), wire = 1;
+  wireEl.addEventListener('change', function () { wire = wireEl.checked ? 1 : 0; });
+
+  function perspective(fovy, asp, near, far) {
+    var f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+    return new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+  }
+  function mul(a, b) {
+    var o = new Float32Array(16);
+    for (var c = 0; c < 4; c++)
+      for (var r = 0; r < 4; r++)
+        o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    return o;
+  }
+  function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
+  function rotXm(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+  function trans(z) { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,z,1]); }
+
+  function resize() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var wpx = Math.floor(canvas.clientWidth * dpr), hpx = Math.floor(canvas.clientHeight * dpr);
+    if (canvas.width !== wpx || canvas.height !== hpx) {
+      canvas.width = wpx; canvas.height = hpx;
+      gl.viewport(0, 0, wpx, hpx);
+    }
+  }
+
+  var last = 0;
+  function frame(t) {
+    if (t - last < 16) { requestAnimationFrame(frame); return; }
+    last = t;
+    resize();
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(0.039, 0.039, 0.047, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    var asp = canvas.width / Math.max(1, canvas.height);
+    var mvp = mul(perspective(0.85, asp, 0.1, 40), mul(trans(-dist), mul(rotXm(rotX), rotY(rotZ))));
+    gl.uniformMatrix4fv(uMVP, false, mvp);
+    gl.uniform1f(uExag, exag);
+    gl.uniform1f(uWire, wire);
+    gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

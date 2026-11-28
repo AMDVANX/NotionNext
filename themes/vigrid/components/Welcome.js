@@ -11,19 +11,19 @@ import { useEffect, useState } from 'react'
  */
 
 const GREETINGS = [
-  { code: 'EN', text: 'WELCOME TO VIGRID' },
-  { code: 'JP', text: 'VIGRID へようこそ' },
-  { code: 'RU', text: 'ДОБРО ПОЖАЛОВАТЬ В VIGRID' },
-  { code: 'KO', text: 'VIGRID에 오신 것을 환영합니다' },
-  { code: 'CN', text: '欢迎莅临 VIGRID' },
-  { code: 'FR', text: 'BIENVENUE À VIGRID' },
-  { code: 'FI', text: 'TERVETULOA VIGRIDIIN' },
-  { code: 'SV', text: 'VÄLKOMMEN TILL VIGRID' },
-  { code: 'DE', text: 'WILLKOMMEN BEI VIGRID' },
-  { code: 'ES', text: 'BIENVENIDO A VIGRID' },
-  { code: 'IT', text: 'BENVENUTI A VIGRID' },
-  { code: 'AR', text: 'مرحباً بكم في فيغريد' },
-  { code: 'NO', text: 'VELKOMMEN TIL VIGRID' }
+  { code: 'EN', lang: 'en', text: 'WELCOME TO VIGRID' },
+  { code: 'JP', lang: 'ja', text: 'VIGRID へようこそ' },
+  { code: 'RU', lang: 'ru', text: 'ДОБРО ПОЖАЛОВАТЬ В VIGRID' },
+  { code: 'KO', lang: 'ko', text: 'VIGRID에 오신 것을 환영합니다' },
+  { code: 'CN', lang: 'zh-Hans', text: '欢迎莅临 VIGRID' },
+  { code: 'FR', lang: 'fr', text: 'BIENVENUE À VIGRID' },
+  { code: 'FI', lang: 'fi', text: 'TERVETULOA VIGRIDIIN' },
+  { code: 'SV', lang: 'sv', text: 'VÄLKOMMEN TILL VIGRID' },
+  { code: 'DE', lang: 'de', text: 'WILLKOMMEN BEI VIGRID' },
+  { code: 'ES', lang: 'es', text: 'BIENVENIDO A VIGRID' },
+  { code: 'IT', lang: 'it', text: 'BENVENUTI A VIGRID' },
+  { code: 'AR', lang: 'ar', dir: 'rtl', text: 'مرحباً بكم في فيغريد' },
+  { code: 'NO', lang: 'no', text: 'VELKOMMEN TIL VIGRID' }
 ]
 
 const Welcome = ({ random = true, fixedText = '' }) => {
@@ -39,9 +39,16 @@ const Welcome = ({ random = true, fixedText = '' }) => {
 
   return (
     <section className='vg-welcome'>
-      <p className='vg-welcome-text' suppressHydrationWarning>
+      {/* 这是首页唯一的 h1：它确实是这个站点的标题，只是每次用不同语言说。
+          lang 跟着语言走，屏幕阅读器才不会拿中文音库念俄语。 */}
+      <h1
+        className='vg-welcome-text'
+        lang={random ? g.lang : 'en'}
+        dir={random && g.dir ? g.dir : undefined}
+        suppressHydrationWarning
+      >
         {text}
-      </p>
+      </h1>
     </section>
   )
 }

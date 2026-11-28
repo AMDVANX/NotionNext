@@ -1,4 +1,5 @@
 import SmartLink from '@/components/SmartLink'
+import dateLabel from '../utils/dateLabel'
 
 /**
  * 情报流行项
@@ -16,7 +17,7 @@ const PostRow = ({ post, showThumb = true, showSummary = true }) => {
         <div className='vg-row-kicker'>
           {cat ? <span className='vg-chip'>{cat}</span> : null}
           {post.publishDay ? (
-            <span className='vg-mono'>{post.publishDay}</span>
+            <span className='vg-mono'>{dateLabel(post.publishDay)}</span>
           ) : null}
         </div>
         <h3 className='vg-row-title'>{post.title}</h3>
