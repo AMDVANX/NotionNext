@@ -10,6 +10,8 @@
  * 所有键都可被 Notion「Config」页面或环境变量覆盖。
  */
 const CONFIG = {
+  // CODEX / MAP / TIME 暂不对外：入口、首页入口条、正文自动链接一并关掉
+  VIGRID_HIDE_WORLD: true,
   // ---------- 字体 ----------
   // 本主题自托管字体（public/fonts 下的 Jost + Share Tech Mono）。
   // 声明此开关后，SEO 组件会跳过 FONT_URL 指向的外部字体加载，

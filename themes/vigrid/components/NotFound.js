@@ -50,11 +50,11 @@ const NotFound = () => {
           <SmartLink href='/' className='vg-404-btn is-primary'>
             返回索引
           </SmartLink>
-          <SmartLink href='/codex' className='vg-404-btn'>
-            检索档案库
+          <SmartLink href='/archive' className='vg-404-btn'>
+            全部记录
           </SmartLink>
-          <SmartLink href='/map' className='vg-404-btn'>
-            战区地图
+          <SmartLink href='/search' className='vg-404-btn'>
+            检索
           </SmartLink>
         </div>
       </div>

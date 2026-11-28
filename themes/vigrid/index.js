@@ -226,10 +226,10 @@ const LayoutSlug = props => {
         <div className='vg-article'>
           <NotionPage post={post} />
         </div>
-        <AutoLink />
+        {CONFIG.VIGRID_HIDE_WORLD ? null : <AutoLink />}
       </div>
 
-      <RelatedDossiers post={post} />
+      {CONFIG.VIGRID_HIDE_WORLD ? null : <RelatedDossiers post={post} />}
 
       {/* 标签：文章有 tagItems 时才出现 */}
       {Array.isArray(post.tagItems) && post.tagItems.length > 0 ? (
@@ -460,11 +460,8 @@ const LayoutTagIndex = props => {
             <SmartLink href='/archive' className='vg-404-btn is-primary'>
               全部记录
             </SmartLink>
-            <SmartLink href='/codex' className='vg-404-btn'>
-              世界索引
-            </SmartLink>
-            <SmartLink href='/timeline' className='vg-404-btn'>
-              年表
+            <SmartLink href='/archive' className='vg-404-btn'>
+              往年记录
             </SmartLink>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import SmartLink from '@/components/SmartLink'
+import CONFIG from '../config'
 import SectionHead from './SectionHead'
 import { REGIONS } from '../data/mapData'
 import { CODEX, DEPARTMENTS } from '../data/codex'
@@ -22,7 +23,9 @@ const ENTRIES = [
   { href: '/timeline', count: TIMELINE.length, unit: 'EVENTS', cn: '年表' }
 ]
 
-const WorldBand = () => (
+const WorldBand = () => {
+  if (CONFIG.VIGRID_HIDE_WORLD) return null
+  return (
   <section className='vg-sec vg-world'>
     <SectionHead index='00' title='WORLD' />
     <div className='vg-world-grid'>
@@ -35,6 +38,7 @@ const WorldBand = () => (
       ))}
     </div>
   </section>
-)
+  )
+}
 
 export default WorldBand
