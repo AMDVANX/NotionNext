@@ -1898,8 +1898,11 @@ const BASE = `
   }
 
   .vg-welcome-text {
-    font-family: var(--vg-title);
-    font-weight: 700;
+    /* 欢迎语用常规字重的 Futura：Mac / iPhone 自带 Futura，系统里它的
+       「常规」字面就是 Futura Medium（500）；没有 Futura 的设备用同字重的
+       Jost 兜底。字重 500 落到中文 Noto Serif SC 上会取最近的 400，不会加粗。 */
+    font-family: 'Futura', var(--vg-title);
+    font-weight: 500;
     font-size: clamp(26px, 5.4vw, 54px);
     line-height: 1.18;
     letter-spacing: 0.01em;
