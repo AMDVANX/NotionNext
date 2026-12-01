@@ -59,6 +59,26 @@ const Player = () => {
     }
   }, [])
 
+  // 歌词默认收起（点播放器上的「歌词」按钮还能再打开）。
+  // MetingJS 拉完歌单才会生成 APlayer，所以等它出现后再收起歌词。
+  useEffect(() => {
+    if (!musicPlayerEnable) return undefined
+    let tries = 0
+    const timer = setInterval(() => {
+      tries += 1
+      const ap = meting
+        ? document.querySelector('meting-js')?.aplayer
+        : player
+      if (ap?.lrc) {
+        ap.lrc.hide()
+        clearInterval(timer)
+      } else if (tries > 60) {
+        clearInterval(timer)
+      }
+    }, 500)
+    return () => clearInterval(timer)
+  }, [player])
+
   return (
     <div className={playerVisible ? 'visible' : 'invisible'}>
       <link
@@ -75,7 +95,7 @@ const Player = () => {
             'MUSIC_PLAYER_METING_API',
             'https://api.i-meto.com/meting/api?server=:server&type=:type&id=:id&r=:r'
           )}
-          autoplay={autoPlay}
+          autoplay={autoPlay ? 'true' : 'false'}
           order={siteConfig('MUSIC_PLAYER_ORDER')}
           server={siteConfig('MUSIC_PLAYER_METING_SERVER')}
           id={siteConfig('MUSIC_PLAYER_METING_ID')}
