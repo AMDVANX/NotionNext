@@ -19,13 +19,7 @@ import Welcome from './components/Welcome'
 import PostRow from './components/PostRow'
 import PostMeta from './components/PostMeta'
 import Toc from './components/Toc'
-import MapBoard from './components/MapBoard'
-import CodexBoard from './components/CodexBoard'
-import TimelineBoard from './components/TimelineBoard'
-import RelatedDossiers from './components/RelatedDossiers'
-import AutoLink from './components/AutoLink'
 import NotFound from './components/NotFound'
-import WorldBand from './components/WorldBand'
 import ViewTransition from './components/ViewTransition'
 import { IconArrow } from './components/Icons'
 
@@ -138,8 +132,6 @@ const LayoutIndex = props => {
 
       <HudStrip />
 
-      <WorldBand />
-
       {rest.length > 0 && (
         <section className='vg-sec'>
           <SectionHead
@@ -226,10 +218,7 @@ const LayoutSlug = props => {
         <div className='vg-article'>
           <NotionPage post={post} />
         </div>
-        {CONFIG.VIGRID_HIDE_WORLD ? null : <AutoLink />}
       </div>
-
-      {CONFIG.VIGRID_HIDE_WORLD ? null : <RelatedDossiers post={post} />}
 
       {/* 标签：文章有 tagItems 时才出现 */}
       {Array.isArray(post.tagItems) && post.tagItems.length > 0 ? (
@@ -582,25 +571,6 @@ const LayoutDashboard = () => (
   </section>
 )
 
-const LayoutMap = () => (
-  <section className='vg-sec' style={{ marginTop: 18 }}>
-    <SectionHead index='GEO' title='THEATRE MAP' as='h1' />
-    <MapBoard />
-  </section>
-)
-
-const LayoutCodex = props => (
-  <section className='vg-sec' style={{ marginTop: 18 }}>
-    <CodexBoard {...props} />
-  </section>
-)
-
-const LayoutTimeline = () => (
-  <section className='vg-sec' style={{ marginTop: 18 }}>
-    <TimelineBoard />
-  </section>
-)
-
 export {
   LayoutBase,
   LayoutIndex,
@@ -610,9 +580,6 @@ export {
   LayoutCategoryIndex,
   LayoutTagIndex,
   LayoutSearch,
-  LayoutMap,
-  LayoutCodex,
-  LayoutTimeline,
   Layout404,
   LayoutSignIn,
   LayoutSignUp,

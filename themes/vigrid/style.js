@@ -1994,10 +1994,39 @@ const BASE = `
   }
 
   /* 正文内 Notion 自带边框（标注块紫框 / 引用卡浅灰框 / 分隔线）一并去掉 */
-  #theme-vigrid .vg-article .notion-callout,
   #theme-vigrid .vg-article .notion-bookmark,
   #theme-vigrid .vg-article .notion-hr {
     border: 0 !important;
+  }
+
+  /* 标注块（callout）：当初为了去掉 Notion 的紫框，把背景和边框一并压平，
+     结果底色 --vg-panel(15,15,18) 与页底 --vg-bg(8,8,10) 只差 7 个灰阶，
+     又没有边框，读起来跟普通段落没有分别。
+     这里恢复“左侧一道色条 + 下沉底”的标记感，颜色按 Notion 的
+     *_background_co 语义映射，四色以内，不回到彩色贴纸。 */
+  #theme-vigrid .vg-article .notion-callout {
+    background: var(--vg-sunken) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 14px 16px 14px 14px !important;
+  }
+  /* 正文里 L1823 那条规则把 .notion-page-icon-inline 一律 display:none，
+     callout 的图标恰好用的是同一个类，于是标注块的图标从不出现。
+     这里只对 callout 内部放行，正文其它位置的内联图标保持隐藏。 */
+  #theme-vigrid .vg-article .notion-callout .notion-page-icon-inline,
+  #theme-vigrid .vg-article .notion-callout .notion-page-icon {
+    display: flex !important;
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 18px;
+    align-self: flex-start;
+    margin-top: 3px;
+  }
+  #theme-vigrid .vg-article .notion-callout .notion-page-icon-inline img,
+  #theme-vigrid .vg-article .notion-callout img.notion-page-icon {
+    width: 18px !important;
+    height: 18px !important;
+    object-fit: contain;
   }
 
   #theme-vigrid .vg-article .notion-hr {
@@ -3760,58 +3789,11 @@ const BASE = `
     font-family: var(--vg-title);
   }
 
-  /* 登记处：条文式的规章页。
-     Registry 那一类内容不是名录表，是一份「群规」——
-     所以不做表格，做成一页带编号的条款。
-     每个 callout 就是一条，编号挂在左侧留白里。 */
+  /* 登记处：条文式的规章页。正文排版略紧；
+     callout 不再做「左侧编号条文」的特殊化，与正文保持同一种样式。 */
   #theme-vigrid .vg-type-compose .vg-article {
-    counter-reset: vg-clause;
     font-size: 16px;
     line-height: 1.85;
-  }
-  #theme-vigrid .vg-type-compose .vg-article .notion-callout {
-    counter-increment: vg-clause;
-    position: relative;
-    margin: 0 0 26px !important;
-    padding: 0 0 0 46px !important;
-    background: none !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-  }
-  #theme-vigrid .vg-type-compose .vg-article .notion-callout::before {
-    content: counter(vg-clause, decimal-leading-zero);
-    position: absolute;
-    left: 0;
-    top: 4px;
-    width: 32px;
-    padding-top: 5px;
-    border-top: 1px solid var(--vg-line);
-    font-family: var(--vg-ui);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    color: var(--vg-faint);
-    font-variant-numeric: tabular-nums;
-  }
-  /* 条文里不需要图标，编号就已经是标记了 */
-  #theme-vigrid .vg-type-compose .vg-article .notion-callout > div:first-child {
-    display: none !important;
-  }
-  #theme-vigrid .vg-type-compose .vg-article .notion-callout .notion-text {
-    margin: 0 0 8px !important;
-  }
-  #theme-vigrid .vg-type-compose .vg-article .notion-callout ol,
-  #theme-vigrid .vg-type-compose .vg-article .notion-callout ul {
-    padding-left: 18px !important;
-  }
-  /* 手机上正文区域本来就窄，编号栏再收窄一点 */
-  @media (max-width: 719px) {
-    #theme-vigrid .vg-type-compose .vg-article .notion-callout {
-      padding-left: 32px !important;
-    }
-    #theme-vigrid .vg-type-compose .vg-article .notion-callout::before {
-      width: 22px;
-      font-size: 10px;
-    }
   }
 
   /* 开发日志：行号气质、紧凑 */
