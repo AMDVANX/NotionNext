@@ -285,8 +285,10 @@ const BASE = `
   }
 
   .vg-brand-name {
-    font-family: var(--vg-display);
-    font-weight: 700;
+    /* 顶栏站名 VIGRID⁵ 跟欢迎语一样用常规字重的 Futura Medium（500），
+       没有 Futura 的设备用同字重的 Jost 兜底 */
+    font-family: 'Futura', var(--vg-display);
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-size: 17px;
