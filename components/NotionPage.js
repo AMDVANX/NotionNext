@@ -173,6 +173,7 @@ const NotionPage = ({ post, className }) => {
           Embed: NotionEmbed,
           Equation,
           Link: NotionLink,
+          PageLink: NotionLink,
           Modal,
           Pdf,
           Quote: NotionQuote,
