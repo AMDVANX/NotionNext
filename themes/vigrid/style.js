@@ -286,7 +286,7 @@ const BASE = `
 
   .vg-brand-name {
     font-family: var(--vg-display);
-    font-weight: 700;
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-size: 17px;
@@ -1910,7 +1910,7 @@ const BASE = `
 
   .vg-welcome-text {
     font-family: var(--vg-title);
-    font-weight: 700;
+    font-weight: 500;
     font-size: clamp(26px, 5.4vw, 54px);
     line-height: 1.18;
     letter-spacing: 0.01em;
