@@ -40,6 +40,20 @@ const LayoutBase = props => {
     el.classList.remove('light')
   }, [])
 
+  // 截屏监测：脚本独立、无网络请求，加载失败静默，不影响正文。
+  useEffect(() => {
+    if (window.ScreenshotGuard) return
+    if (document.querySelector('script[data-vg-shotguard]')) return
+    const s = document.createElement('script')
+    s.src = '/screenshot-guard.js'
+    s.async = true
+    s.setAttribute('data-vg-shotguard', '')
+    s.onload = () => {
+      if (window.ScreenshotGuard) window.ScreenshotGuard.init({ autoClose: 9000 })
+    }
+    document.body.appendChild(s)
+  }, [])
+
   return (
     <div id='theme-vigrid' className='vg-shell'>
       <Head>
@@ -156,14 +170,6 @@ const LayoutIndex = props => {
 /* ------------------------------------------------------------------ */
 
 // 栏目 → 版式语汇（标题下方的类型标记）
-const TYPE_LABEL = {
-  motive: 'LONG READ',
-  interludium: 'DOSSIER',
-  compose: 'REGULATIONS',
-  dev: 'DEV LOG',
-  caution: 'WARNING'
-}
-
 const LayoutSlug = props => {
   const { post, prev, next, recommendPosts } = props
   const { locale } = useGlobal()
@@ -194,7 +200,6 @@ const LayoutSlug = props => {
               <span className='vg-chip'>{post.category}</span>
             </SmartLink>
           ) : null}
-          <span className='vg-type-tag'>{TYPE_LABEL[typeKey] || 'RECORD'}</span>
         </div>
 
         <h1 className='vg-post-title'>{post.title}</h1>

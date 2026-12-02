@@ -285,10 +285,8 @@ const BASE = `
   }
 
   .vg-brand-name {
-    /* 顶栏站名 VIGRID⁵ 跟欢迎语一样用常规字重的 Futura Medium（500），
-       没有 Futura 的设备用同字重的 Jost 兜底 */
-    font-family: 'Futura', var(--vg-display);
-    font-weight: 500;
+    font-family: var(--vg-display);
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-size: 17px;
@@ -808,15 +806,26 @@ const BASE = `
   .vg-row-kicker {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 5px;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  /* 分类名与日期不再顶着左边缘、也不再挂竖线：
+     竖线本来是把标签"钉"在栏首的记号，去掉后靠居中定位。 */
+  .vg-row-kicker .vg-chip {
+    border-left: 0;
+    padding-left: 0;
+    height: auto;
+    font-size: 11px;
+    letter-spacing: 0.08em;
   }
 
   /* 列表里的日期原本走 .vg-mono（Inter），机械感重。
      改用图注衬线 + 细字距，像地图边上的印次与年月。 */
   .vg-row-kicker .vg-mono {
     font-family: var(--vg-imprint);
-    font-size: 12.5px;
+    font-size: 13.5px;
     letter-spacing: 0.03em;
     font-feature-settings: 'lnum' 1;
     color: var(--vg-muted);
@@ -1900,11 +1909,8 @@ const BASE = `
   }
 
   .vg-welcome-text {
-    /* 欢迎语用常规字重的 Futura：Mac / iPhone 自带 Futura，系统里它的
-       「常规」字面就是 Futura Medium（500）；没有 Futura 的设备用同字重的
-       Jost 兜底。字重 500 落到中文 Noto Serif SC 上会取最近的 400，不会加粗。 */
-    font-family: 'Futura', var(--vg-title);
-    font-weight: 500;
+    font-family: var(--vg-title);
+    font-weight: 700;
     font-size: clamp(26px, 5.4vw, 54px);
     line-height: 1.18;
     letter-spacing: 0.01em;
