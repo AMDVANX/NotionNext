@@ -4,7 +4,7 @@ import { IconArrow } from './Icons'
 /**
  * 区块标题
  *
- * 排版：`编号  TITLE            ALL →`
+ * 排版：`TITLE            ALL →`（不再挂编号）
  * 不再画分隔线，层级完全靠字号、字距与留白建立。
  *
  * `as` 用来决定标题的语义层级：首页里的区块是 h2（页面另有 h1），
@@ -13,7 +13,6 @@ import { IconArrow } from './Icons'
  */
 const SectionHead = ({ index, title, moreHref, moreText = 'ALL', as: Tag = 'h2' }) => (
   <div className='vg-sec-head'>
-    {index ? <span className='vg-sec-idx'>{index}</span> : null}
     <Tag className='vg-sec-title'>{title}</Tag>
     {moreHref ? (
       <SmartLink href={moreHref} className='vg-sec-more'>

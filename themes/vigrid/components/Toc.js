@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react'
  * 纯 CSS 覆盖 display 无效；这样也能避免 SSR/CSR 首次渲染的水合差异。
  *
  * 另外做了滚动跟随：长文读一半的时候，目录本身要能回答「我现在在第几节」。
- * 折叠状态下把标题栏从 `10 SECTIONS` 换成 `03/10 · 引子`，不额外占版面。
+ * 折叠状态下标题栏右侧显示 `03/10 引子`（不再显示总节数），不额外占版面。
  */
 const Toc = ({ toc }) => {
   const ref = useRef(null)
@@ -100,11 +100,7 @@ const Toc = ({ toc }) => {
                 {String(list.length).padStart(2, '0')}
                 <em>{current.text}</em>
               </>
-            ) : (
-              <>
-                {String(list.length).padStart(2, '0')} SECTIONS
-              </>
-            )}
+            ) : null}
           </span>
         </summary>
         <nav className='vg-toc-list'>

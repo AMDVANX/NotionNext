@@ -634,9 +634,10 @@ const BASE = `
 
   .vg-sec-more {
     flex: none;
-    font-family: var(--vg-mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
+    font-family: var(--vg-imprint);
+    font-size: 11.5px;
+    font-feature-settings: 'lnum' 1;
+    letter-spacing: 0.06em;
     color: var(--vg-muted);
     display: inline-flex;
     align-items: center;
