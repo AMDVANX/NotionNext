@@ -386,6 +386,14 @@ const BASE = `
     transform: translateY(-6.5px) rotate(-45deg);
   }
 
+  /* 菜单打开时把顶栏钉在屏幕顶端，保证关闭按钮一直点得到 */
+  .vg-head.is-open {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+  }
+
   .vg-drawer {
     position: fixed;
     inset: 52px 0 0 0;

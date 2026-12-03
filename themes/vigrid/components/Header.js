@@ -42,11 +42,15 @@ const Header = props => {
     if (!open) return undefined
     const onKey = e => { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    // 锁滚动要锁在 <html> 上：站点给 html 设了 overflow-x: hidden，
+    // 这时再锁 body 会让 body 变成自己的滚动容器，顶栏的 sticky 失效、
+    // 滚过一段后打开菜单，顶栏（连同关闭按钮）会被甩出屏幕外，菜单就关不掉了。
+    const root = document.documentElement
+    const prev = root.style.overflowY
+    root.style.overflowY = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
+      root.style.overflowY = prev
     }
   }, [open])
 
