@@ -1104,13 +1104,11 @@ const BASE = `
     font-weight: 700;
     line-height: 1.4;
     margin: 1.8em 0 0.7em;
-    padding-left: 11px;
-    border-left: 3px solid var(--vg-ink);
   }
 
-  .vg-article h1 { font-size: 1.5em; }
-  .vg-article h2 { font-size: 1.32em; }
-  .vg-article h3 { font-size: 1.16em; }
+  .vg-article h1 { font-size: 1.62em; letter-spacing: 0.01em; }
+  .vg-article h2 { font-size: 1.3em; font-weight: 600; }
+  .vg-article h3 { font-size: 1.14em; font-weight: 600; }
   .vg-article h4 { font-size: 1.04em; }
 
   .vg-article blockquote {
@@ -1142,7 +1140,9 @@ const BASE = `
 
   .vg-article hr {
     border: 0;
-    margin: 2em 0;
+    height: 1px;
+    background: rgba(240, 240, 238, 0.24);
+    margin: 0.7em 0;
   }
 
   .vg-article table {
@@ -2053,8 +2053,18 @@ const BASE = `
     object-fit: contain;
   }
 
+  /* Notion divider 在 react-notion-x 里渲染成 <hr class="notion-hr">。
+     上游这里写的是 border:0（见 L2021），线被彻底压掉，只剩上下 2em 空白；
+     用 height + background 画 1px 细线。
+     2026-12 作者反馈线两侧离标题和正文都太远：外层边距收到 0.7em，
+     正文容器是 flex 列，相邻 margin 不折叠而是相加，所以同时压了
+     标题的下边距（h1 0.55em / h2 0.55em），实测 h1 到线约 29px、
+     线到正文约 11px、线到 h2 约 37px。 */
   #theme-vigrid .vg-article .notion-hr {
-    margin: 2em 0;
+    margin: 0.7em 0;
+    border: 0 !important;
+    height: 1px;
+    background: rgba(240, 240, 238, 0.24);
   }
 
 
@@ -3786,28 +3796,20 @@ const BASE = `
     margin-left: 10px;
   }
 
-  /* 长文：更宽的视距、更大的行距、章节之间的呼吸 */
+  /* 长文：更宽的视距、更大的行距 */
   #theme-vigrid .vg-type-motive .vg-article {
     font-size: 17.5px;
   }
   #theme-vigrid .vg-type-motive .vg-article .notion-text {
     line-height: 1.98;
   }
-  #theme-vigrid .vg-type-motive .vg-article .notion-h {
-    margin-top: 3.4em;
-    margin-bottom: 1.3em;
-  }
   #theme-vigrid .vg-type-motive .vg-post-title {
     font-size: clamp(34px, 6.4vw, 66px);
   }
 
-  /* 档案：正文收窄，标题带左侧标尺 */
+  /* 档案：正文收窄；标题不再带左侧标尺，竖线在 2026-12 按作者要求整体去掉 */
   #theme-vigrid .vg-type-interludium .vg-article {
     font-size: 16px;
-  }
-  #theme-vigrid .vg-type-interludium .vg-article .notion-h {
-    padding-left: 14px;
-    border-left: 1px solid var(--vg-line-soft);
   }
   #theme-vigrid .vg-type-interludium .vg-post-title {
     font-family: var(--vg-title);
@@ -3853,52 +3855,46 @@ const BASE = `
     }
   }
 
-  /* ---------- SECTION NUMERALS ---------- */
-  #theme-vigrid .vg-article {
-    counter-reset: vg-sec;
-  }
-  #theme-vigrid .vg-article .notion-h1 {
-    counter-increment: vg-sec;
-  }
-  #theme-vigrid .vg-article .notion-h1::before {
-    content: counter(vg-sec, decimal-leading-zero);
-    display: block;
-    font-family: var(--vg-mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    color: var(--vg-faint);
-    margin-bottom: 9px;
-    font-weight: 400;
-  }
+  /* ---------- 标题层级 ----------
+     一级：纯靠字号和字重压住；二级：中等加粗；三级：小字弱化。
+     不再使用章节序号、左侧竖线和 h1 下划线。
+     2026-12 作者反馈：原 h1/h2 字号差只有 3px，两层都带 3px 左竖线，
+     深色底上根本分不出层级；编号小字又占掉一行，标题显得更弱。
+     现在 h1 上限 32px、h2 落在 21px 一带，h3 收成 14px 弱色，
+     层级只由字号、字重、明度拉开，不加任何装饰线；
+     h1 与 h2 之间 11px 的字号落差承担全部分区职责。 */
   #theme-vigrid .vg-article .notion-h1 {
     font-family: var(--vg-title);
-    font-weight: 600;
-    font-size: clamp(21px, 2.3vw, 27px);
-    line-height: 1.35;
-    margin-top: 2.6em;
-    margin-bottom: 1.1em;
+    font-weight: 700;
+    font-size: clamp(24px, 2.6vw, 32px);
+    line-height: 1.32;
+    letter-spacing: 0.01em;
+    margin-top: 1.9em;
+    margin-bottom: 0.55em;
     scroll-margin-top: 84px;
   }
   #theme-vigrid .vg-article .notion-h2 {
     font-family: var(--vg-title);
     font-weight: 600;
-    font-size: clamp(18px, 1.9vw, 22px);
-    line-height: 1.4;
-    margin-top: 2.2em;
-    margin-bottom: 0.9em;
+    font-size: clamp(17px, 1.8vw, 21px);
+    line-height: 1.42;
+    color: var(--vg-ink);
+    margin-top: 1.25em;
+    margin-bottom: 0.55em;
   }
   #theme-vigrid .vg-article .notion-h3 {
     font-family: var(--vg-sans);
     font-weight: 600;
-    font-size: 15px;
-    letter-spacing: 0.02em;
-    margin-top: 1.8em;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    color: var(--vg-muted);
+    margin-top: 1.9em;
     margin-bottom: 0.7em;
   }
   @media (max-width: 719px) {
     #theme-vigrid .vg-article .notion-h1 {
-      font-size: 20px;
-      margin-top: 2.2em;
+      font-size: 22px;
+      margin-top: 1.9em;
     }
   }
 
