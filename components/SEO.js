@@ -78,7 +78,11 @@ const SEO = props => {
   const category = Array.isArray(meta?.category)
     ? meta?.category?.[0]
     : meta?.category || KEYWORDS // section 主要是像是 category 這樣的分類，Facebook 用這個來抓連結的分類
-  const favicon = siteConfig('BLOG_FAVICON')
+  // 站点图标：2026-12 作者要求统一改用本地 /public/favicon.ico。
+  // 原先读的是 Notion 配置里的 BLOG_FAVICON（cos.onewk.cn 上的旧图标，证书已失效，
+  // 浏览器直接报 ERR_CERT_COMMON_NAME_INVALID），所以这里不再回退到 Notion 配置，
+  // 只保留 NEXT_PUBLIC_FAVICON 作为紧急覆盖入口。
+  const favicon = process.env.NEXT_PUBLIC_FAVICON || '/favicon.ico'
   const BACKGROUND_DARK = siteConfig('BACKGROUND_DARK', '', NOTION_CONFIG)
 
   const SEO_BAIDU_SITE_VERIFICATION = siteConfig(
@@ -93,7 +97,6 @@ const SEO = props => {
     NOTION_CONFIG
   )
 
-  const BLOG_FAVICON = siteConfig('BLOG_FAVICON', null, NOTION_CONFIG)
   const pwaEnabled = siteConfig('PWA_ENABLE', false, NOTION_CONFIG)
   const pwaConfig = pwaEnabled
     ? getPwaConfig({ siteInfo, notionConfig: NOTION_CONFIG })
@@ -200,8 +203,6 @@ const SEO = props => {
       <meta name='twitter:description' content={description} />
       <meta name='twitter:image' content={image} />
       <meta name='twitter:image:alt' content={title} />
-
-      <link rel='icon' href={BLOG_FAVICON} />
 
       {COMMENT_WEBMENTION_ENABLE && (
         <>
