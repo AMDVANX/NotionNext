@@ -1403,14 +1403,6 @@ const BASE = `
     vector-effect: non-scaling-stroke;
   }
 
-  /* 太阳直射点：淡黄色 + 光晕，和 VIGRID 的橙色区分开 */
-  .vg-hud-map-sun {
-    fill: #f4e3a6;
-  }
-  .vg-hud-map-sun-halo {
-    fill: rgba(244, 227, 166, 0.16);
-  }
-
   .vg-hud-map-city {
     fill: var(--vg-ink-2);
   }

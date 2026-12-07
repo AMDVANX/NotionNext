@@ -129,23 +129,7 @@ const HudMap = ({ now, markers = [], vigrid, children }) => {
         aria-hidden='true'
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio='none'>
-        {sun && (
-          <>
-            <path className='vg-hud-map-term' d={terminatorPath(sun)} />
-            <circle
-              className='vg-hud-map-sun-halo'
-              cx={toX(sun.lon)}
-              cy={toY(sun.lat)}
-              r='7'
-            />
-            <circle
-              className='vg-hud-map-sun'
-              cx={toX(sun.lon)}
-              cy={toY(sun.lat)}
-              r='2.6'
-            />
-          </>
-        )}
+        {sun && <path className='vg-hud-map-term' d={terminatorPath(sun)} />}
         {markers.map((m, i) =>
           Number.isFinite(m.lat) ? (
             <rect
