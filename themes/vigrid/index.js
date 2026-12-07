@@ -126,7 +126,7 @@ const LayoutIndex = props => {
 
   const list = Array.isArray(posts) ? posts : []
   const hero = list[0]
-  const rest = list.slice(1, 1 + Number(cfg('VIGRID_HOME_LATEST_COUNT', 6)))
+  const rest = list.slice(1, 1 + Number(cfg('VIGRID_HOME_LATEST_COUNT', 8)))
 
   return (
     <div className='vg-home'>
