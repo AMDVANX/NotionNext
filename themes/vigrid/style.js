@@ -1332,7 +1332,7 @@ const BASE = `
     }
   }
 
-  /* ---------- 顶部 HUD：四城时钟 + 拉普兰天气 ---------- */
+  /* ---------- 顶部 HUD：小世界地图（晨昏线）+ 四城时钟 + 拉普兰天气 ---------- */
   .vg-hud {
     background: var(--vg-panel);
     margin-top: 12px;
@@ -1347,51 +1347,151 @@ const BASE = `
     }
   }
 
-  .vg-hud-clocks {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 左半：地图在上、时钟一排在下，总高度和原来的时钟区差不多 */
+  .vg-hud-time-half {
     flex: 2 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px 7px;
+  }
+
+  .vg-hud-mapbox {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
     min-width: 0;
   }
 
+  /* 地图：宽高比固定为 360:126（经度 360°，纬度 76°N–50°S） */
+  .vg-hud-map {
+    position: relative;
+    flex: none;
+    width: min(100%, 300px);
+    aspect-ratio: 360 / 126;
+    background: #0b0b0e;
+    outline: 1px solid var(--vg-line-hair);
+    overflow: hidden;
+  }
+
   @media (min-width: 720px) {
-    .vg-hud-clocks {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .vg-hud-map {
+      width: auto;
+      height: 82px;
     }
+  }
+
+  .vg-hud-map-land,
+  .vg-hud-map-shade,
+  .vg-hud-map-over {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .vg-hud-map-term {
+    fill: none;
+    stroke: rgba(240, 240, 238, 0.5);
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* 太阳直射点：淡黄色 + 光晕，和 VIGRID 的橙色区分开 */
+  .vg-hud-map-sun {
+    fill: #f4e3a6;
+  }
+  .vg-hud-map-sun-halo {
+    fill: rgba(244, 227, 166, 0.16);
+  }
+
+  .vg-hud-map-city {
+    fill: var(--vg-ink-2);
+  }
+  .vg-hud-map-city.is-night {
+    fill: var(--vg-accent);
+  }
+
+  .vg-hud-map-vigrid circle:first-child {
+    fill: none;
+    stroke: var(--vg-hot);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .vg-hud-map-vigrid circle:last-child {
+    fill: var(--vg-hot);
+  }
+
+  /* 地图两侧的读数：手机上放不下，只在桌面显示 */
+  .vg-hud-map-note {
+    display: none;
+  }
+
+  @media (min-width: 720px) {
+    .vg-hud-map-note {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex: 1 1 0;
+      min-width: 0;
+      padding-bottom: 1px;
+    }
+    .vg-hud-map-note.is-right {
+      align-items: flex-start;
+    }
+  }
+
+  .vg-hud-map-label {
+    font-family: var(--vg-display);
+    font-weight: 600;
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vg-faint);
+    white-space: nowrap;
+  }
+
+  .vg-hud-map-val {
+    font-family: var(--vg-imprint);
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    font-feature-settings: 'lnum' 1;
+    color: var(--vg-ink-2);
+    white-space: nowrap;
+  }
+
+  /* 时钟：一排四格，紧凑版 */
+  .vg-hud-clocks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-width: 0;
   }
 
   .vg-hud-cell {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: 6px 9px 7px;
+    padding: 0 4px;
     min-width: 0;
   }
 
-  .vg-hud-cell:nth-child(2n) {
-    border-right: 0;
-  }
-  .vg-hud-cell:nth-last-child(-n + 2) {
-    border-bottom: 0;
-  }
-
-  @media (min-width: 720px) {
-    .vg-hud-cell:nth-child(2n) {
-    }
-    .vg-hud-cell:nth-last-child(-n + 2) {
-    }
-    .vg-hud-cell:nth-child(4n) {
-      border-right: 0;
-    }
-    .vg-hud-cell:nth-last-child(-n + 4) {
-      border-bottom: 0;
-    }
+  .vg-hud-cell-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
   }
 
   .vg-hud-city {
     font-family: var(--vg-display);
     font-weight: 600;
-    font-size: 9px;
+    font-size: 8.5px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--vg-muted);
@@ -1400,68 +1500,215 @@ const BASE = `
     text-overflow: ellipsis;
   }
 
-  .vg-hud-time {
+  /* 第二行：时间 + 时区读数（窄屏横排；宽屏拆成两列，见下方 960px 规则） */
+  .vg-hud-line {
     display: flex;
     align-items: baseline;
-    margin-top: 1px;
+    margin-top: 2px;
     line-height: 1;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .vg-hud-time {
+    display: inline-flex;
+    align-items: baseline;
     font-variant-numeric: tabular-nums;
+  }
+
+  .vg-hud-meta {
+    display: inline-flex;
+    align-items: baseline;
+    line-height: 1;
   }
 
   .vg-hud-hm {
     font-family: var(--vg-display);
     font-weight: 700;
-    font-size: 25px;
+    font-size: 15px;
     letter-spacing: 0.01em;
     color: var(--vg-ink);
   }
 
   @media (min-width: 720px) {
     .vg-hud-hm {
-      font-size: 28px;
+      font-size: 17px;
     }
   }
 
   .vg-hud-sec {
     font-family: var(--vg-imprint);
-    font-size: 12px;
+    font-size: 9.5px;
     color: var(--vg-faint);
     margin-left: 1px;
   }
 
-  .vg-hud-foot {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 3px;
+  /* 时区偏移和夏令时：手机上放不下，只在桌面显示 */
+  .vg-hud-tz,
+  .vg-hud-dst {
+    display: none;
+  }
+
+  @media (min-width: 720px) {
+    .vg-hud-tz,
+    .vg-hud-dst {
+      display: inline;
+    }
   }
 
   .vg-hud-tz {
     font-family: var(--vg-imprint);
-    font-size: 11.5px;
-    letter-spacing: 0.04em;
+    font-size: 10px;
+    letter-spacing: 0.03em;
     font-feature-settings: 'lnum' 1;
     color: var(--vg-muted);
+    margin-left: 5px;
   }
-
 
   /* 夏令时指示：STD 灰、DST 亮 */
   .vg-hud-dst {
     font-family: var(--vg-imprint);
-    font-size: 9.5px;
-    line-height: 1;
+    font-size: 8.5px;
     letter-spacing: 0.04em;
     color: var(--vg-faint);
+    margin-left: 3px;
   }
 
   .vg-hud-dst.is-dst {
     color: var(--vg-ink-2);
   }
 
+  /* 地图左下角的日期 / 直射点小字：只在宽屏（地图贴满左框）时出现 */
+  .vg-hud-map-cap {
+    display: none;
+  }
+
+  /* ---------- 宽屏（≥960）：左框里地图贴满上下左三边，时钟竖排在右侧 ---------- */
+  @media (min-width: 960px) {
+    .vg-hud-time-half {
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 0;
+    }
+
+    .vg-hud-mapbox {
+      display: block;
+      flex: none;
+    }
+
+    .vg-hud-map-note {
+      display: none;
+    }
+
+    .vg-hud-map {
+      height: 136px;
+      width: auto;
+      outline: 0;
+    }
+
+    .vg-hud-map-cap {
+      display: block;
+      position: absolute;
+      left: 6px;
+      bottom: 5px;
+      padding: 1px 5px 2px;
+      background: rgba(8, 8, 10, 0.6);
+      font-family: var(--vg-imprint);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      font-feature-settings: 'lnum' 1;
+      color: var(--vg-muted);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .vg-hud-map-cap-sep {
+      margin: 0 5px;
+      color: var(--vg-faint);
+    }
+
+    .vg-hud-clocks {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2px 14px 2px 16px;
+    }
+
+    /* 每座城市一行：左边城市名 + 时区，右边大号时间 */
+    .vg-hud-cell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'head head'
+        'meta time';
+      align-items: end;
+      column-gap: 10px;
+      row-gap: 0;
+      padding: 1px 0 2px;
+      border-top: 1px solid var(--vg-line-hair);
+    }
+
+    .vg-hud-cell:first-child {
+      border-top: 0;
+    }
+
+    .vg-hud-line {
+      display: contents;
+    }
+
+    .vg-hud-cell-head {
+      grid-area: head;
+    }
+
+    .vg-hud-time {
+      grid-area: time;
+      justify-self: end;
+    }
+
+    .vg-hud-meta {
+      grid-area: meta;
+      padding-left: 8px;
+    }
+
+    .vg-hud-hm {
+      font-size: 16px;
+    }
+
+    .vg-hud-tz {
+      margin-left: 0;
+    }
+
+    .vg-hud-meta {
+      padding-bottom: 1px;
+    }
+  }
+
+  /* 整条 HUD（地图读数、时钟、天气）统一用 Futura Medium（500）：
+     Mac / iPhone 用系统自带的 Futura，其他设备用同字重的 Jost（Futura Alt）兜底。
+     用 #theme-vigrid 提高优先级，盖过上面各元素自己的字体和字重。 */
+  #theme-vigrid .vg-hud,
+  #theme-vigrid .vg-hud * {
+    font-family: 'Futura', var(--vg-display);
+    font-weight: 500;
+  }
+
+  /* 窄桌面（720–959）每格只有一百像素左右，放不下 DST/STD，先藏起来 */
+  @media (min-width: 720px) and (max-width: 959px) {
+    .vg-hud-dst {
+      display: none;
+    }
+  }
+
+  /* 城市名前的小方块：和地图上的光点同色（白天浅、夜里蓝灰） */
   .vg-hud-dot {
+    flex: none;
     width: 4px;
     height: 4px;
-    background: var(--vg-line-soft);
+    background: var(--vg-ink-2);
     display: inline-block;
   }
 
