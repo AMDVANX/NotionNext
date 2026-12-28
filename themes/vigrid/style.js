@@ -27,6 +27,15 @@ const FONTS = `
     src: url('/fonts/ebgaramond/ebgaramond-500-latin.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
+  /* OCR-A —— 只用于紧急行动电文页（John Sauter 制作，公有领域）。
+     只有拉丁字母、数字和符号，中文由 Noto Serif SC 接手。 */
+  @font-face {
+    font-family: 'OCR-A';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/ocr-a.ttf') format('truetype');
+  }
   /* Inter —— 瑞士国际主义风格的现代无衬线：Helvetica 之后最中性的 grotesque。
      界面上的所有小字、标签、编号、读数都用它，不再用等宽终端字体。 */
   @font-face {
@@ -1842,10 +1851,15 @@ const BASE = `
     transition: background 0.16s ease, color 0.16s ease;
   }
 
-  #theme-vigrid .vg-eam-link,
-  #theme-vigrid .vg-eam-bar {
+  #theme-vigrid .vg-eam-link {
     font-family: 'Futura', var(--vg-display);
     font-weight: 500;
+  }
+
+  /* 电文页整页用 OCR-A（机读电文的字形），中文回落到 Noto Serif SC */
+  #theme-vigrid .vg-eam,
+  #theme-vigrid .vg-eam * {
+    font-family: 'OCR-A', 'Noto Serif SC', serif;
   }
 
   .vg-eam-link-text {
