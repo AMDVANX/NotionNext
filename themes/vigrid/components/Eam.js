@@ -30,15 +30,37 @@ export const EamLink = ({ pages, slug }) => {
   )
 }
 
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+
+/** 从正文里找电文自带的日期时间组（DTG），例如「241730Z DEC 30」→ 24 DEC 2030 / 17:30Z */
+const findDtg = post => {
+  for (const entry of Object.values(post?.blockMap?.block || {})) {
+    const title = (entry?.value || entry)?.properties?.title
+    if (!Array.isArray(title)) continue
+    const m = title
+      .map(seg => seg?.[0] || '')
+      .join('')
+      .match(/\b(\d{2})(\d{2})(\d{2})Z\s+([A-Z]{3})\s+(\d{2})\b/)
+    if (m && MONTHS.includes(m[4])) {
+      return `${m[1]} ${m[4]} 20${m[5]} / ${m[2]}:${m[3]}Z`
+    }
+  }
+  return ''
+}
+
 /**
- * 电文时间：
- * Notion 里填了 Date 就照填的显示（可以写剧情内日期），
- * 没填就用页面最后编辑时间，换算成 UTC。
+ * 电文时间，按优先级：
+ * 1. Notion 里填了 Date，照填的显示；
+ * 2. 正文里有日期时间组，用电文自己的时间（剧情内日期）；
+ * 3. 都没有，就用页面最后编辑时间，换算成 UTC。
  */
 const eamTime = post => {
   // 数据库里这一列叫「Date」（大写），站点默认只认小写 date，两种都接
   const { start_date: day, start_time: time } = post?.date || post?.Date || {}
   if (day) return time ? `${dateLabel(day)} / ${time}` : dateLabel(day)
+
+  const dtg = findDtg(post)
+  if (dtg) return dtg
 
   const d = new Date(post?.lastEditedDate)
   if (Number.isNaN(d.getTime())) return ''
@@ -46,7 +68,11 @@ const eamTime = post => {
   return `${dateLabel(iso.slice(0, 10))} / ${iso.slice(11, 16)}Z`
 }
 
-/** 电文正文页 */
+/**
+ * 电文页：标题 + 一张电文纸
+ * 电文纸 = 抬头条（类型 / 时间）+ 原文 + 折叠的译文。
+ * 译文就是 Notion 里的折叠列表（Toggle），默认收起，贴在电文纸底边。
+ */
 const EamBulletin = ({ post }) => {
   const time = eamTime(post)
   // 只剩页面自身这一个 block，说明正文被清空了
@@ -54,7 +80,10 @@ const EamBulletin = ({ post }) => {
 
   return (
     <article className='vg-eam'>
-      <header className='vg-eam-head'>
+      <h1 className='vg-eam-title'>{post.title}</h1>
+      {post.summary ? <p className='vg-eam-sum'>{post.summary}</p> : null}
+
+      <div className='vg-eam-sheet'>
         <div className='vg-eam-bar'>
           <span className='vg-eam-label'>
             <span className='vg-eam-lamp' aria-hidden='true' />
@@ -62,12 +91,14 @@ const EamBulletin = ({ post }) => {
           </span>
           {time ? <span className='vg-eam-time'>{time}</span> : null}
         </div>
-        <h1 className='vg-eam-title'>{post.title}</h1>
-        {post.summary ? <p className='vg-eam-sum'>{post.summary}</p> : null}
-      </header>
 
-      <div className='vg-article'>
-        {empty ? <p>目前没有生效的紧急行动电文。</p> : <NotionPage post={post} />}
+        <div className='vg-article'>
+          {empty ? (
+            <p className='notion-text'>目前没有生效的紧急行动电文。</p>
+          ) : (
+            <NotionPage post={post} />
+          )}
+        </div>
       </div>
 
       <SmartLink href='/' className='vg-eam-back'>

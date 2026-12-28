@@ -1905,8 +1905,22 @@ const BASE = `
   }
 
   .vg-eam {
-    max-width: 780px;
+    --vg-eam-x: 16px;
+    max-width: 640px;
     margin: 24px auto 0;
+  }
+
+  .vg-eam-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.3;
+  }
+
+  /* 电文纸：抬头条、原文、译文是同一张纸，只用细线分段 */
+  .vg-eam-sheet {
+    margin-top: 18px;
+    background: var(--vg-panel);
   }
 
   .vg-eam-bar {
@@ -1914,9 +1928,9 @@ const BASE = `
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 4px 16px;
-    padding: 10px 14px;
-    background: var(--vg-panel);
+    gap: 2px 16px;
+    padding: 12px var(--vg-eam-x);
+    border-bottom: 1px solid var(--vg-line-hair);
     font-size: 12px;
     letter-spacing: 0.05em;
     line-height: 1.5;
@@ -1934,21 +1948,131 @@ const BASE = `
     color: var(--vg-muted);
   }
 
-  .vg-eam-title {
-    margin: 26px 0 0;
-    font-family: var(--vg-title);
-    font-weight: 700;
-    font-size: 28px;
-    line-height: 1.3;
-  }
-
   @media (min-width: 720px) {
     .vg-eam {
-      margin-top: 36px;
+      --vg-eam-x: 28px;
+      margin-top: 40px;
     }
     .vg-eam-title {
-      font-size: 36px;
+      font-size: 34px;
     }
+    .vg-eam-sheet {
+      margin-top: 22px;
+    }
+  }
+
+  /* 原文：报文行距收紧，字母组排得像一整块电传纸 */
+  #theme-vigrid .vg-eam .vg-article {
+    margin: 0;
+    padding: 20px var(--vg-eam-x) 0;
+    /* 报文每行约 27 个字符，窄屏按宽度缩字号，避免折行 */
+    font-size: clamp(12px, 3.9vw, 15px);
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+  }
+
+  /* 渲染器外层自带 overflow:hidden、上下留白和固定行高，会裁掉折叠条，这里归零 */
+  #theme-vigrid .vg-eam .vg-article > div {
+    overflow: visible;
+  }
+
+  #theme-vigrid .vg-eam .vg-article .notion {
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  /* notion.css 里这两项带 !important，只能同样压回去 */
+  #theme-vigrid .vg-eam .vg-article .notion-text {
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+    line-height: inherit;
+  }
+
+  #theme-vigrid .vg-eam .vg-article .notion-blank {
+    display: none;
+  }
+
+  /* 译文：折叠条左右撑满电文纸 */
+  #theme-vigrid .vg-eam .notion-toggle {
+    width: auto;
+    margin: 0 calc(-1 * var(--vg-eam-x));
+    padding: 0;
+    border-top: 1px solid var(--vg-line-hair);
+  }
+
+  #theme-vigrid .vg-eam .notion-toggle > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 50px;
+    padding: 0 var(--vg-eam-x);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    color: var(--vg-ink);
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.16s ease;
+  }
+
+  .vg-eam .notion-toggle > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* 右侧加号，展开后变减号 */
+  .vg-eam .notion-toggle > summary::after {
+    content: '';
+    flex: none;
+    width: 11px;
+    height: 11px;
+    background:
+      linear-gradient(var(--vg-hot), var(--vg-hot)) center / 11px 1.5px no-repeat,
+      linear-gradient(var(--vg-hot), var(--vg-hot)) center / 1.5px 11px no-repeat;
+  }
+
+  .vg-eam .notion-toggle[open] > summary::after {
+    background: linear-gradient(var(--vg-hot), var(--vg-hot)) center / 11px 1.5px no-repeat;
+  }
+
+  #theme-vigrid .vg-eam .notion-toggle > summary:hover,
+  #theme-vigrid .vg-eam .notion-toggle > summary:focus-visible {
+    background: var(--vg-sunken);
+  }
+
+  #theme-vigrid .vg-eam .notion-toggle > div {
+    margin: 0;
+    padding: 6px var(--vg-eam-x) 10px;
+    font-size: 15px;
+    line-height: 1.85;
+    letter-spacing: 0;
+    color: var(--vg-ink-2);
+  }
+
+  #theme-vigrid .vg-eam .vg-article .notion-toggle .notion-text {
+    margin: 0 0 14px !important;
+  }
+
+  #theme-vigrid .vg-eam .notion-toggle b {
+    color: var(--vg-ink);
+  }
+
+  /* 渲染器把每一条编号拆成单独的 ol；OCR-A 的数字宽，左边多留一点才不会被切掉 */
+  #theme-vigrid .vg-eam .notion-toggle .notion-list {
+    margin: 0 0 10px;
+    padding-left: 2.1em;
+  }
+
+  #theme-vigrid .vg-eam .notion-toggle .notion-list li {
+    margin: 0;
+    padding: 0 0 0 0.2em;
+  }
+
+  /* 一段编号结束、下一个小标题之前，空得多一点 */
+  #theme-vigrid .vg-eam .notion-toggle .notion-list + .notion-text {
+    padding-top: 12px !important;
   }
 
   .vg-eam-sum {
