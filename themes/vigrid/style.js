@@ -1838,17 +1838,22 @@ const BASE = `
     line-height: 1.25;
   }
 
-  /* ---------- 紧急行动电文（EAM）：HUD 下方的入口条 + 电文页 ---------- */
+  /* ---------- 紧急行动电文（EAM）：头图与 HUD 之间的入口条 + 电文页 ---------- */
   .vg-eam-link {
     display: flex;
     align-items: center;
     gap: 9px;
     min-height: 40px;
-    margin-top: 6px;
+    margin-top: 12px;
     padding: 0 14px;
     background: var(--vg-panel);
     color: var(--vg-ink-2);
     transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  /* 入口条和 HUD 是一组，挨近一点 */
+  .vg-eam-link + .vg-hud {
+    margin-top: 6px;
   }
 
   #theme-vigrid .vg-eam-link {

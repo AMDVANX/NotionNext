@@ -16,7 +16,7 @@ const isEam = (page, slug) =>
   String(page?.slug || '').split('/').pop().toLowerCase() ===
   String(slug || '').toLowerCase()
 
-/** 首页 HUD 下方的入口条；Notion 里没有这一页（或没发布）时不渲染，避免死链 */
+/** 首页头图与 HUD 之间的入口条；Notion 里没有这一页（或没发布）时不渲染，避免死链 */
 export const EamLink = ({ pages, slug }) => {
   const page = Array.isArray(pages) ? pages.find(p => isEam(p, slug)) : null
   if (!page) return null

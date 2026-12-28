@@ -145,8 +145,8 @@ const LayoutIndex = props => {
         </div>
       )}
 
-      <HudStrip />
       <EamLink pages={allLinkPages} slug={cfg('VIGRID_EAM_SLUG', 'EAM')} />
+      <HudStrip />
 
       {rest.length > 0 && (
         <section className='vg-sec'>
