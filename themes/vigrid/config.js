@@ -37,6 +37,7 @@ const CONFIG = {
   // 首图左上角标签（「从这里开始读」）
   VIGRID_HERO_LABEL: 'START HERE',
   VIGRID_HOME_LATEST_COUNT: 8, // 「最新情报」条数
+  VIGRID_EAM_SLUG: 'EAM', // 紧急行动电文：Notion 里对应页面的 slug
   VIGRID_HOME_CATEGORY_LIMIT: 4, // 首页展示几个分类区块
   VIGRID_CATEGORY_POSTS_PER_ROW: 3, // 每个分类区块里展示几篇
 

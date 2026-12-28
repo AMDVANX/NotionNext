@@ -12,6 +12,7 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import SectionHead from './components/SectionHead'
 import HudStrip from './components/HudStrip'
+import EamBulletin, { EamLink, isEam } from './components/Eam'
 import BackToTop from './components/BackToTop'
 import ReadingProgress from './components/ReadingProgress'
 import HeroCard from './components/HeroCard'
@@ -122,7 +123,7 @@ const Empty = ({ text = 'NO RECORDS' }) => (
 /* ------------------------------------------------------------------ */
 
 const LayoutIndex = props => {
-  const { posts = [] } = props
+  const { posts = [], allLinkPages } = props
 
   const list = Array.isArray(posts) ? posts : []
   const hero = list[0]
@@ -145,6 +146,7 @@ const LayoutIndex = props => {
       )}
 
       <HudStrip />
+      <EamLink pages={allLinkPages} slug={cfg('VIGRID_EAM_SLUG', 'EAM')} />
 
       {rest.length > 0 && (
         <section className='vg-sec'>
@@ -181,6 +183,9 @@ const LayoutSlug = props => {
       </div>
     )
   }
+
+  // 紧急行动电文：独立版式，不带目录 / 上下篇 / 相关阅读
+  if (isEam(post, cfg('VIGRID_EAM_SLUG', 'EAM'))) return <EamBulletin post={post} />
 
   const cover = post.pageCover
 
